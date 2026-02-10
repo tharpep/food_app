@@ -38,6 +38,8 @@ export default function RecipeDetailPage() {
   const [recipe, setRecipe] = useState<RecipeWithIngredients | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -69,6 +71,23 @@ export default function RecipeDetailPage() {
         .finally(() => setIsLoading(false));
     }
   }, [session, params.id]);
+
+  const isOwner = recipe?.createdBy === (session?.user as { id?: string })?.id;
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    try {
+      const res = await fetch(`/api/recipes/${params.id}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        router.push("/recipes");
+      }
+    } catch {
+      setIsDeleting(false);
+      setShowDeleteConfirm(false);
+    }
+  };
 
   if (status === "loading" || isLoading) {
     return <DetailSkeleton />;
@@ -122,9 +141,34 @@ export default function RecipeDetailPage() {
         )}
 
         <div className="p-5 sm:p-8">
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
-            {recipe.title}
-          </h1>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight leading-tight">
+              {recipe.title}
+            </h1>
+
+            {isOwner && (
+              <div className="flex items-center gap-1 shrink-0">
+                <Link
+                  href={`/recipes/${recipe.id}/edit`}
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+                  title="Edit recipe"
+                >
+                  <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                  </svg>
+                </Link>
+                <button
+                  onClick={() => setShowDeleteConfirm(true)}
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  title="Delete recipe"
+                >
+                  <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </div>
 
           {recipe.description && (
             <p className="text-sm text-gray-500 mt-2 leading-relaxed">{recipe.description}</p>
@@ -223,6 +267,49 @@ export default function RecipeDetailPage() {
           )}
         </div>
       </div>
+
+      {/* Delete confirmation */}
+      {showDeleteConfirm && (
+        <>
+          <div
+            className="overlay"
+            onClick={() => !isDeleting && setShowDeleteConfirm(false)}
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl shadow-overlay w-full max-w-sm p-6 animate-scale-in">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Delete recipe?
+              </h3>
+              <p className="text-sm text-gray-500 mt-2">
+                This will permanently remove &ldquo;{recipe.title}&rdquo; and
+                remove it from any meal plans. This cannot be undone.
+              </p>
+              <div className="flex gap-3 mt-6">
+                <button
+                  onClick={() => setShowDeleteConfirm(false)}
+                  disabled={isDeleting}
+                  className="btn-secondary flex-1"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleDelete}
+                  disabled={isDeleting}
+                  className="btn-danger flex-1"
+                >
+                  {isDeleting ? (
+                    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                  ) : null}
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

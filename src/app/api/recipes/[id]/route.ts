@@ -44,6 +44,11 @@ export async function PUT(
 
   const body = await request.json();
 
+  // If ingredients are provided, replace them all (delete old, create new)
+  if (body.ingredients) {
+    await prisma.ingredient.deleteMany({ where: { recipeId: params.id } });
+  }
+
   const updated = await prisma.recipe.update({
     where: { id: params.id },
     data: {
@@ -57,6 +62,25 @@ export async function PUT(
         ? JSON.stringify(body.instructions)
         : recipe.instructions,
       tags: body.tags ? JSON.stringify(body.tags) : recipe.tags,
+      ...(body.ingredients
+        ? {
+            ingredients: {
+              create: body.ingredients.map(
+                (ing: {
+                  name: string;
+                  quantity: number;
+                  unit: string;
+                  rawText: string;
+                }) => ({
+                  name: ing.name,
+                  quantity: ing.quantity || 0,
+                  unit: ing.unit || "whole",
+                  rawText: ing.rawText || `${ing.quantity} ${ing.unit} ${ing.name}`,
+                })
+              ),
+            },
+          }
+        : {}),
     },
     include: { ingredients: true },
   });

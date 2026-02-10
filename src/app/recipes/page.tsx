@@ -3,6 +3,7 @@
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import RecipeCard from "@/components/RecipeCard";
 import RecipeSearch from "@/components/RecipeSearch";
 
@@ -138,9 +139,17 @@ export default function RecipesPage() {
 
   return (
     <div className="page-enter">
-      <h1 className="text-2xl font-bold text-gray-900 tracking-tight mb-5">
-        Recipes
-      </h1>
+      <div className="flex items-center justify-between mb-5">
+        <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+          Recipes
+        </h1>
+        <Link href="/recipes/new" className="btn-primary text-sm">
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Add Recipe
+        </Link>
+      </div>
 
       <RecipeSearch onSearch={handleSearch} isLoading={isLoading} />
 
@@ -187,9 +196,15 @@ export default function RecipesPage() {
                 </svg>
               </div>
               <p className="text-sm font-medium text-gray-900">No saved recipes yet</p>
-              <p className="text-xs text-gray-400 mt-1">
-                Search for recipes above to get started.
+              <p className="text-xs text-gray-400 mt-1 mb-4">
+                Search for recipes above or create your own.
               </p>
+              <Link href="/recipes/new" className="btn-secondary text-sm">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Create Recipe
+              </Link>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
