@@ -59,7 +59,7 @@ DATABASE_URL="file:./prisma/dev.db"
 NEXTAUTH_SECRET="<random-string>"
 NEXTAUTH_URL="http://localhost:3000"
 SPOONACULAR_API_KEY="<your-key>"
-LLM_API_BASE_URL="https://api.openai.com/v1"
+LLM_API_BASE_URL="https://api-gateway-252332699398.us-central1.run.app/ai"
 LLM_API_KEY="<your-key>"
 LLM_MODEL="gpt-4o-mini"
 ```

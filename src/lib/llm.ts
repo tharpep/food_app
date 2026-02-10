@@ -2,7 +2,7 @@ import OpenAI from "openai";
 
 const openai = new OpenAI({
   apiKey: process.env.LLM_API_KEY || "dummy-key",
-  baseURL: process.env.LLM_API_BASE_URL || "https://api.openai.com/v1",
+  baseURL: process.env.LLM_API_BASE_URL || "https://api-gateway-252332699398.us-central1.run.app/ai",
 });
 
 const model = process.env.LLM_MODEL || "gpt-4o-mini";
