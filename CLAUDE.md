@@ -6,7 +6,7 @@ Personal meal planning web app: browse/search recipes from Spoonacular, save fav
 ## Key Decisions & Assumptions
 - **LLM API**: Using OpenAI-compatible API (configurable endpoint). Default client uses `openai` npm package with base URL override so it works with OpenAI, Groq, Together, OpenRouter, Ollama, etc.
 - **Spoonacular**: Code expects `SPOONACULAR_API_KEY` in env. Graceful fallback with empty results if not set.
-- **Local DB**: SQLite via Prisma for local dev. PostgreSQL for production (Vercel Postgres / Neon).
+- **DB**: PostgreSQL via Prisma (Neon for both local dev and production).
 - **Auth**: NextAuth.js v5 with Credentials provider, bcrypt, JWT sessions.
 - **Package Manager**: pnpm
 
@@ -55,7 +55,7 @@ Personal meal planning web app: browse/search recipes from Spoonacular, save fav
 
 ## Environment Variables Needed
 ```
-DATABASE_URL="file:./prisma/dev.db"
+DATABASE_URL="postgresql://user:password@host/dbname?sslmode=require"
 NEXTAUTH_SECRET="<random-string>"
 NEXTAUTH_URL="http://localhost:3000"
 SPOONACULAR_API_KEY="<your-key>"
