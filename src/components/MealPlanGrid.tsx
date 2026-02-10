@@ -24,12 +24,12 @@ function formatDate(date: Date): string {
   return date.toISOString().split("T")[0];
 }
 
-function formatDayLabel(date: Date): string {
-  return date.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
+function formatDayShort(date: Date): string {
+  return date.toLocaleDateString("en-US", { weekday: "short" });
+}
+
+function formatDayNum(date: Date): string {
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
 export default function MealPlanGrid({
@@ -49,72 +49,126 @@ export default function MealPlanGrid({
   };
 
   return (
-    <div className="overflow-x-auto">
-      <div className="min-w-[800px]">
-        {/* Header */}
-        <div className="grid grid-cols-8 gap-1 mb-1">
-          <div className="p-2 font-medium text-sm text-gray-500"></div>
-          {days.map((day) => (
-            <div
-              key={formatDate(day)}
-              className="p-2 text-center font-medium text-sm text-gray-700 bg-gray-100 rounded"
-            >
-              {formatDayLabel(day)}
+    <>
+      {/* ── Desktop: wide grid ── */}
+      <div className="hidden md:block overflow-x-auto">
+        <div className="min-w-[800px]">
+          {/* Header */}
+          <div className="grid grid-cols-8 gap-1 mb-1">
+            <div />
+            {days.map((day) => (
+              <div
+                key={formatDate(day)}
+                className="text-center py-2 px-1"
+              >
+                <p className="text-2xs font-medium text-gray-400 uppercase">
+                  {formatDayShort(day)}
+                </p>
+                <p className="text-xs font-semibold text-gray-700 mt-0.5">
+                  {formatDayNum(day)}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Rows */}
+          {MEAL_TYPES.map((mealType) => (
+            <div key={mealType} className="grid grid-cols-8 gap-1 mb-1">
+              <div className="flex items-start pt-3 pr-2">
+                <span className="text-xs font-medium text-gray-400 capitalize">
+                  {mealType}
+                </span>
+              </div>
+              {days.map((day) => {
+                const entry = getEntryForSlot(day, mealType);
+                const dateStr = formatDate(day);
+                return (
+                  <div
+                    key={`${dateStr}-${mealType}`}
+                    className="min-h-[80px] bg-white border border-gray-100 rounded-xl p-1.5 transition-colors"
+                  >
+                    {entry ? (
+                      <MealPlanEntry
+                        entry={entry}
+                        onRemove={
+                          onRemoveEntry
+                            ? () => onRemoveEntry(entry.id)
+                            : undefined
+                        }
+                      />
+                    ) : (
+                      <button
+                        onClick={() =>
+                          onSlotClick?.(dateStr, mealType as MealType)
+                        }
+                        className="w-full h-full min-h-[70px] flex items-center justify-center text-gray-200 hover:text-gray-400 hover:bg-gray-50 rounded-lg transition-colors"
+                      >
+                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           ))}
         </div>
+      </div>
 
-        {/* Rows by meal type */}
-        {MEAL_TYPES.map((mealType) => (
-          <div key={mealType} className="grid grid-cols-8 gap-1 mb-1">
-            <div className="p-2 font-medium text-sm text-gray-500 capitalize flex items-start pt-3">
-              {mealType}
+      {/* ── Mobile: stacked cards ── */}
+      <div className="md:hidden space-y-4">
+        {days.map((day) => (
+          <div key={formatDate(day)} className="card animate-fade-in">
+            <div className="px-4 py-3 border-b border-gray-50 bg-gray-50/50">
+              <p className="text-xs font-semibold text-gray-900">
+                {day.toLocaleDateString("en-US", {
+                  weekday: "long",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </p>
             </div>
-            {days.map((day) => {
-              const entry = getEntryForSlot(day, mealType);
-              const dateStr = formatDate(day);
-              return (
-                <div
-                  key={`${dateStr}-${mealType}`}
-                  className="min-h-[100px] bg-white border border-gray-200 rounded p-1"
-                >
-                  {entry ? (
-                    <MealPlanEntry
-                      entry={entry}
-                      onRemove={
-                        onRemoveEntry
-                          ? () => onRemoveEntry(entry.id)
-                          : undefined
-                      }
-                    />
-                  ) : (
-                    <button
-                      onClick={() =>
-                        onSlotClick?.(dateStr, mealType as MealType)
-                      }
-                      className="w-full h-full min-h-[90px] flex items-center justify-center text-gray-300 hover:text-gray-500 hover:bg-gray-50 rounded transition-colors"
-                    >
-                      <svg
-                        className="w-6 h-6"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+            <div className="divide-y divide-gray-50">
+              {MEAL_TYPES.map((mealType) => {
+                const entry = getEntryForSlot(day, mealType);
+                const dateStr = formatDate(day);
+                return (
+                  <div key={mealType} className="px-4 py-3 flex items-center gap-3">
+                    <span className="text-2xs font-medium text-gray-400 uppercase w-16 shrink-0">
+                      {mealType}
+                    </span>
+                    {entry ? (
+                      <div className="flex-1 min-w-0">
+                        <MealPlanEntry
+                          entry={entry}
+                          onRemove={
+                            onRemoveEntry
+                              ? () => onRemoveEntry(entry.id)
+                              : undefined
+                          }
                         />
-                      </svg>
-                    </button>
-                  )}
-                </div>
-              );
-            })}
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() =>
+                          onSlotClick?.(dateStr, mealType as MealType)
+                        }
+                        className="flex items-center gap-1.5 text-xs text-gray-300 hover:text-gray-500 transition-colors py-1"
+                      >
+                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Add
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 }

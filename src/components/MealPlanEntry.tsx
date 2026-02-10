@@ -9,17 +9,19 @@ interface MealPlanEntryProps {
 }
 
 export default function MealPlanEntry({ entry, onRemove }: MealPlanEntryProps) {
+  const totalTime = entry.recipe.prepTimeMinutes + entry.recipe.cookTimeMinutes;
+
   return (
-    <div className="group relative p-1">
+    <div className="group relative">
       <Link
         href={`/recipes/${entry.recipeId}`}
-        className="block text-xs hover:text-primary-700"
+        className="block text-xs hover:text-primary-700 transition-colors"
       >
-        <p className="font-medium line-clamp-2">{entry.recipe.title}</p>
-        {(entry.recipe.prepTimeMinutes + entry.recipe.cookTimeMinutes > 0) && (
-          <p className="text-gray-400 mt-0.5">
-            {entry.recipe.prepTimeMinutes + entry.recipe.cookTimeMinutes} min
-          </p>
+        <p className="font-medium text-gray-800 line-clamp-2 leading-snug">
+          {entry.recipe.title}
+        </p>
+        {totalTime > 0 && (
+          <p className="text-2xs text-gray-400 mt-0.5">{totalTime}m</p>
         )}
       </Link>
       {onRemove && (
@@ -28,21 +30,11 @@ export default function MealPlanEntry({ entry, onRemove }: MealPlanEntryProps) {
             e.preventDefault();
             onRemove();
           }}
-          className="absolute top-0 right-0 hidden group-hover:block p-0.5 text-red-400 hover:text-red-600"
+          className="absolute -top-1 -right-1 hidden group-hover:flex w-5 h-5 items-center justify-center rounded-full bg-white border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 transition-colors shadow-sm"
           title="Remove"
         >
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M6 18L18 6M6 6l12 12"
-            />
+          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       )}

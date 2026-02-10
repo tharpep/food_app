@@ -24,6 +24,22 @@ interface SpoonacularResult {
 
 type Tab = "saved" | "search";
 
+function SkeletonGrid() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <div key={i} className="card">
+          <div className="skeleton aspect-[4/3] !rounded-none" />
+          <div className="p-3.5 space-y-2">
+            <div className="skeleton h-4 w-3/4" />
+            <div className="skeleton h-3 w-1/2" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function RecipesPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
@@ -31,6 +47,7 @@ export default function RecipesPage() {
   const [savedRecipes, setSavedRecipes] = useState<Recipe[]>([]);
   const [searchResults, setSearchResults] = useState<SpoonacularResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [savingId, setSavingId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -52,7 +69,8 @@ export default function RecipesPage() {
             }))
           );
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => setInitialLoading(false));
     }
   }, [session]);
 
@@ -110,99 +128,131 @@ export default function RecipesPage() {
 
   if (status === "loading") {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-gray-400">Loading...</div>
+      <div className="page-enter">
+        <div className="skeleton h-8 w-32 mb-6" />
+        <div className="skeleton h-11 w-full mb-4" />
+        <SkeletonGrid />
       </div>
     );
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Recipes</h1>
-      </div>
+    <div className="page-enter">
+      <h1 className="text-2xl font-bold text-gray-900 tracking-tight mb-5">
+        Recipes
+      </h1>
 
       <RecipeSearch onSearch={handleSearch} isLoading={isLoading} />
 
-      <div className="flex gap-4 mt-6 mb-4 border-b">
-        <button
-          onClick={() => setTab("saved")}
-          className={`pb-2 px-1 font-medium text-sm ${
-            tab === "saved"
-              ? "border-b-2 border-primary-600 text-primary-600"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          My Recipes ({savedRecipes.length})
-        </button>
-        <button
-          onClick={() => setTab("search")}
-          className={`pb-2 px-1 font-medium text-sm ${
-            tab === "search"
-              ? "border-b-2 border-primary-600 text-primary-600"
-              : "text-gray-500 hover:text-gray-700"
-          }`}
-        >
-          Search Results ({searchResults.length})
-        </button>
+      {/* Tabs */}
+      <div className="flex gap-1 mt-6 mb-5 border-b border-gray-100">
+        {(
+          [
+            { key: "saved" as Tab, label: "My Recipes", count: savedRecipes.length },
+            { key: "search" as Tab, label: "Search Results", count: searchResults.length },
+          ] as const
+        ).map((t) => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`relative pb-2.5 px-3 text-sm font-medium transition-colors ${
+              tab === t.key
+                ? "text-gray-900"
+                : "text-gray-400 hover:text-gray-600"
+            }`}
+          >
+            {t.label}
+            <span className={`ml-1.5 text-xs tabular-nums ${
+              tab === t.key ? "text-primary-600" : "text-gray-300"
+            }`}>
+              {t.count}
+            </span>
+            {tab === t.key && (
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary-600 rounded-full" />
+            )}
+          </button>
+        ))}
       </div>
 
+      {/* Content */}
       {tab === "saved" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {savedRecipes.length === 0 ? (
-            <div className="col-span-full text-center py-12 text-gray-500">
-              <p className="text-lg">No saved recipes yet.</p>
-              <p className="text-sm mt-1">
-                Search for recipes above to get started!
+        <>
+          {initialLoading ? (
+            <SkeletonGrid />
+          ) : savedRecipes.length === 0 ? (
+            <div className="text-center py-16">
+              <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium text-gray-900">No saved recipes yet</p>
+              <p className="text-xs text-gray-400 mt-1">
+                Search for recipes above to get started.
               </p>
             </div>
           ) : (
-            savedRecipes.map((recipe) => (
-              <RecipeCard
-                key={recipe.id}
-                id={recipe.id}
-                title={recipe.title}
-                imageUrl={recipe.imageUrl}
-                prepTimeMinutes={recipe.prepTimeMinutes}
-                cookTimeMinutes={recipe.cookTimeMinutes}
-                servings={recipe.servings}
-                tags={recipe.tags}
-              />
-            ))
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {savedRecipes.map((recipe) => (
+                <RecipeCard
+                  key={recipe.id}
+                  id={recipe.id}
+                  title={recipe.title}
+                  imageUrl={recipe.imageUrl}
+                  prepTimeMinutes={recipe.prepTimeMinutes}
+                  cookTimeMinutes={recipe.cookTimeMinutes}
+                  servings={recipe.servings}
+                  tags={recipe.tags}
+                />
+              ))}
+            </div>
           )}
-        </div>
+        </>
       )}
 
       {tab === "search" && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <>
           {searchResults.length === 0 ? (
-            <div className="col-span-full text-center py-12 text-gray-500">
-              <p className="text-lg">No results yet.</p>
-              <p className="text-sm mt-1">
-                Search for recipes using the search bar above.
+            <div className="text-center py-16">
+              <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-3">
+                <svg className="w-6 h-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium text-gray-900">No results yet</p>
+              <p className="text-xs text-gray-400 mt-1">
+                Search for recipes using the bar above.
               </p>
             </div>
           ) : (
-            searchResults.map((result) => (
-              <RecipeCard
-                key={result.id}
-                id={String(result.id)}
-                title={result.title}
-                imageUrl={result.image}
-                prepTimeMinutes={0}
-                cookTimeMinutes={0}
-                servings={0}
-                tags={[]}
-                showSaveButton
-                onSave={() => handleSaveSpoonacular(result.id)}
-              />
-            ))
-          )}
-          {savingId && (
-            <div className="fixed bottom-4 right-4 bg-primary-600 text-white px-4 py-2 rounded-lg shadow-lg">
-              Saving recipe...
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {searchResults.map((result) => (
+                <RecipeCard
+                  key={result.id}
+                  id={String(result.id)}
+                  title={result.title}
+                  imageUrl={result.image}
+                  prepTimeMinutes={0}
+                  cookTimeMinutes={0}
+                  servings={0}
+                  tags={[]}
+                  showSaveButton
+                  onSave={() => handleSaveSpoonacular(result.id)}
+                />
+              ))}
             </div>
           )}
+        </>
+      )}
+
+      {/* Toast */}
+      {savingId && (
+        <div className="fixed bottom-6 right-6 bg-gray-900 text-white text-sm px-4 py-3 rounded-xl shadow-overlay animate-slide-up flex items-center gap-2">
+          <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          Saving recipe...
         </div>
       )}
     </div>

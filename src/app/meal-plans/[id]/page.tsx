@@ -90,19 +90,33 @@ export default function MealPlanDetailPage() {
 
   if (status === "loading" || isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-pulse text-gray-400">Loading...</div>
+      <div className="page-enter">
+        <div className="skeleton h-4 w-32 mb-3" />
+        <div className="skeleton h-8 w-64 mb-2" />
+        <div className="skeleton h-4 w-40 mb-6" />
+        <div className="card p-6">
+          <div className="grid grid-cols-8 gap-2">
+            {Array.from({ length: 32 }).map((_, i) => (
+              <div key={i} className="skeleton h-20 rounded-lg" />
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error || !plan) {
     return (
-      <div className="text-center py-20">
-        <p className="text-gray-500 text-lg">{error || "Plan not found"}</p>
+      <div className="text-center py-20 page-enter">
+        <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-3">
+          <svg className="w-6 h-6 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <p className="text-sm font-medium text-gray-900">{error || "Plan not found"}</p>
         <Link
           href="/meal-plans"
-          className="text-primary-600 hover:underline mt-4 inline-block"
+          className="text-sm text-primary-600 font-medium mt-3 inline-block hover:text-primary-700 transition-colors"
         >
           Back to meal plans
         </Link>
@@ -111,25 +125,33 @@ export default function MealPlanDetailPage() {
   }
 
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
+    <div className="page-enter">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
         <div>
           <Link
             href="/meal-plans"
-            className="text-primary-600 hover:underline text-sm"
+            className="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-gray-600 transition-colors mb-2"
           >
-            ← Back to meal plans
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+            Meal Plans
           </Link>
-          <h1 className="text-3xl font-bold mt-2">{plan.name}</h1>
-          <p className="text-gray-500 text-sm">
-            {new Date(plan.startDate).toLocaleDateString()} —{" "}
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
+            {plan.name}
+          </h1>
+          <p className="text-xs text-gray-400 mt-1">
+            {new Date(plan.startDate).toLocaleDateString()} –{" "}
             {new Date(plan.endDate).toLocaleDateString()}
           </p>
         </div>
         <Link
           href={`/meal-plans/${plan.id}/grocery-list`}
-          className="btn-primary"
+          className="btn-secondary shrink-0"
         >
+          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15a2.25 2.25 0 012.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z" />
+          </svg>
           Grocery List
         </Link>
       </div>
@@ -143,58 +165,67 @@ export default function MealPlanDetailPage() {
 
       {/* Add recipe modal */}
       {showAddRecipe && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[80vh] overflow-y-auto p-6">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-lg font-semibold">
-                Add Recipe — {showAddRecipe.mealType} on{" "}
-                {new Date(showAddRecipe.date).toLocaleDateString()}
-              </h2>
-              <button
-                onClick={() => setShowAddRecipe(null)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
+        <>
+          <div className="overlay" onClick={() => setShowAddRecipe(null)} />
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div
+              className="bg-white rounded-t-2xl sm:rounded-2xl shadow-overlay w-full sm:max-w-sm max-h-[80vh] overflow-y-auto animate-slide-up sm:animate-scale-in"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="sm:hidden flex justify-center pt-3 pb-1">
+                <div className="w-8 h-1 rounded-full bg-gray-200" />
+              </div>
 
-            {savedRecipes.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <p>No saved recipes.</p>
-                <Link
-                  href="/recipes"
-                  className="text-primary-600 hover:underline text-sm mt-2 inline-block"
-                >
-                  Browse recipes first
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {savedRecipes.map((recipe) => (
+              <div className="p-5">
+                <div className="flex justify-between items-center mb-1">
+                  <h2 className="text-base font-semibold text-gray-900">
+                    Add Recipe
+                  </h2>
                   <button
-                    key={recipe.id}
-                    onClick={() => handleAddRecipe(recipe.id)}
-                    className="w-full text-left p-3 rounded-lg border hover:bg-gray-50 transition-colors"
+                    onClick={() => setShowAddRecipe(null)}
+                    className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
                   >
-                    {recipe.title}
+                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
-                ))}
+                </div>
+                <p className="text-xs text-gray-400 mb-4 capitalize">
+                  {showAddRecipe.mealType} &middot;{" "}
+                  {new Date(showAddRecipe.date).toLocaleDateString("en-US", {
+                    weekday: "short",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </p>
+
+                {savedRecipes.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-sm text-gray-500">No saved recipes.</p>
+                    <Link
+                      href="/recipes"
+                      className="text-sm text-primary-600 font-medium mt-2 inline-block hover:text-primary-700 transition-colors"
+                    >
+                      Browse recipes first
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {savedRecipes.map((recipe) => (
+                      <button
+                        key={recipe.id}
+                        onClick={() => handleAddRecipe(recipe.id)}
+                        className="w-full text-left px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 active:bg-gray-100 transition-colors"
+                      >
+                        {recipe.title}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );
