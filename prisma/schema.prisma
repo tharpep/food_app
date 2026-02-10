@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String     @id @default(cuid())
+  email              String     @unique
+  passwordHash       String
+  displayName        String
+  dietaryPreferences String     @default("{}") // JSON string: {"vegetarian": false, "allergies": ["shellfish"]}
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  recipes   Recipe[]
+  mealPlans MealPlan[]
+}
+
+model Recipe {
+  id              String   @id @default(cuid())
+  spoonacularId   Int?     @unique
+  title           String
+  description     String   @default("")
+  imageUrl        String?
+  prepTimeMinutes Int      @default(0)
+  cookTimeMinutes Int      @default(0)
+  servings        Int      @default(1)
+  instructions    String   @default("[]") // JSON string: ["Step 1...", "Step 2..."]
+  tags            String   @default("[]") // JSON string: ["dinner", "quick", "italian"]
+  sourceUrl       String?
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user            User?           @relation(fields: [createdBy], references: [id])
+  ingredients     Ingredient[]
+  mealPlanEntries MealPlanEntry[]
+
+  @@index([createdBy])
+}
+
+model Ingredient {
+  id       String @id @default(cuid())
+  recipeId String
+  name     String
+  quantity Float
+  unit     String
+  rawText  String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+  @@index([name])
+}
+
+model MealPlan {
+  id        String          @id @default(cuid())
+  userId    String
+  name      String
+  startDate DateTime
+  endDate   DateTime
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries MealPlanEntry[]
+
+  @@index([userId])
+}
+
+model MealPlanEntry {
+  id               String   @id @default(cuid())
+  mealPlanId       String
+  recipeId         String
+  date             DateTime
+  mealType         String
+  servingsOverride Int?
+  sortOrder        Int      @default(0)
+
+  mealPlan MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+  recipe   Recipe   @relation(fields: [recipeId], references: [id])
+
+  @@index([mealPlanId])
+  @@index([date])
+}
